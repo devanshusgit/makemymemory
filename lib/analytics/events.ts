@@ -14,7 +14,7 @@ import { track } from "@vercel/analytics";
  *
  * Browser-side events are lost to ad blockers and tracking prevention for a
  * meaningful share of visitors. Treat these numbers as directional. Meta's
- * Conversions API, sent server-side, is what closes that gap.
+ * Conversions API (lib/analytics/metaCapi.ts) closes that gap for Purchase.
  */
 
 type Gtag = (...args: unknown[]) => void;
@@ -32,6 +32,15 @@ const CURRENCY = "INR";
 function tags() {
   if (typeof window === "undefined") return {};
   return window as unknown as { gtag?: Gtag; fbq?: Fbq };
+}
+
+/** Whether the visitor accepted cookies; the server needs it to send to Meta. */
+export function hasAdConsent(): boolean {
+  try {
+    return window.localStorage.getItem("cookie_consent") === "accepted";
+  } catch {
+    return false;
+  }
 }
 
 /** Vercel rejects nested objects, so only scalars go through here. */
@@ -145,7 +154,9 @@ export function trackPurchase(params: {
     currency: CURRENCY,
     value,
     order_id: orderId,
-  });
+  // Same id as purchaseEventId() in metaCapi.ts, so Meta merges this with the
+  // server's copy of the sale instead of counting it twice.
+  }, { eventID: `purchase_${orderId}` });
   vercelTrack("purchase", {
     order_id: orderId,
     value,

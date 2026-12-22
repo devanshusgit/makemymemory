@@ -41,7 +41,10 @@ const BASE_URL = CANONICAL_BASE_URL;
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
 const GA_MEASUREMENT_ID = "G-5WLXKTP5Y4";
-const META_PIXEL_ID = "938862832116974";
+// The Conversions API (lib/analytics/metaCapi.ts) reads the same variable, so
+// browser and server events always go to one pixel. The fallback is the pixel
+// used before the variable existed.
+const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || "938862832116974";
 
 export const viewport = {
   width: "device-width",
