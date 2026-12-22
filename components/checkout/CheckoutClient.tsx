@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import axios from "axios";
 import { useCart, lineKeyOf } from "@/lib/context/CartContext";
-import { trackBeginCheckout, stashPendingPurchase, type EventItem } from "@/lib/analytics/events";
+import { trackBeginCheckout, stashPendingPurchase, hasAdConsent, type EventItem } from "@/lib/analytics/events";
 import { EDIT_WINDOW_HOURS } from "@/lib/orders/editWindow";
 import LineItemDetails from "@/components/cart/LineItemDetails";
 import CouponInput from "./CouponInput";
@@ -417,6 +417,7 @@ export default function CheckoutClient() {
         couponCode: appliedCouponCode,
         offerCodes,
         userId: data.email,
+        adConsent: hasAdConsent(),
       }
     );
 
@@ -448,6 +449,7 @@ export default function CheckoutClient() {
           couponCode:         appliedCouponCode,
           offerCodes,
           userId:             data.email,
+          adConsent:          hasAdConsent(),
         });
         orderId = result ?? "";
       } else {

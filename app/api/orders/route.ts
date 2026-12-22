@@ -5,6 +5,7 @@ import { confirmCapturedPayment } from "@/lib/razorpay/confirm";
 import { refundAfterFailedOrder } from "@/lib/razorpay/refund";
 import { applyCouponToOrder } from "@/lib/coupon/couponUtils";
 import { quoteCheckout, CheckoutPricingError } from "@/lib/coupon/checkout";
+import { sendMetaPurchase } from "@/lib/analytics/metaCapi";
 import { validateOrderInventory, updateInventoryOnOrderConfirm } from "@/lib/inventory/inventoryUtils";
 import { sendEmail, sendOrderConfirmationEmail, ADMIN_EMAIL, adminNewOrderEmail } from "@/lib/email/resend";
 
@@ -232,6 +233,9 @@ export async function POST(req: NextRequest) {
         console.error("❌ Error sending admin notification:", err);
       }
     }
+
+    // Awaited so a fast function exit can't drop it. Never throws.
+    await sendMetaPurchase(req, orderObj, body.adConsent);
 
     return NextResponse.json({ success: true, orderId: order.orderId }, { status: 201 });
 

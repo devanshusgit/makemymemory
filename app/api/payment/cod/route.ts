@@ -4,6 +4,7 @@ import { Order }     from "@/lib/db/models/Order";
 import { confirmCapturedPayment } from "@/lib/razorpay/confirm";
 import { applyCouponToOrder } from "@/lib/coupon/couponUtils";
 import { quoteCheckout, CheckoutPricingError } from "@/lib/coupon/checkout";
+import { sendMetaPurchase } from "@/lib/analytics/metaCapi";
 import { validateOrderInventory, updateInventoryOnOrderConfirm } from "@/lib/inventory/inventoryUtils";
 import { validateCODOrder, COD_ADVANCE_INR } from "@/lib/razorpay/validation";
 import { sendEmail, sendOrderConfirmationEmail, ADMIN_EMAIL, adminNewOrderEmail } from "@/lib/email/resend";
@@ -223,6 +224,9 @@ export async function POST(req: NextRequest) {
         }),
       }).catch((e) => console.error("[cod] admin email error:", e));
     }
+
+    // Awaited so a fast function exit can't drop it. Never throws.
+    await sendMetaPurchase(req, orderObj, body.adConsent);
 
     return NextResponse.json(
       { success: true, orderId: order.orderId, advancePaid, remainingAmount },
